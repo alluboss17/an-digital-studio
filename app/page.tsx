@@ -405,7 +405,7 @@ export default function HomePage() {
               </p>
 
               <a
-                href="https://3s-land-developers.vercel.app/"
+                href="https://www.3slanddevelopers.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:text-blue-900"
