@@ -63,7 +63,7 @@ export default function SiteHeader() {
             href="/audit"
             className="button-primary button-small"
           >
-            Free website review
+            Request a review
             <span aria-hidden="true">↗</span>
           </Link>
         </nav>
@@ -75,7 +75,7 @@ export default function SiteHeader() {
             className="button-primary button-small mobile-review-link"
             onClick={closeMenu}
           >
-            Free review
+            Request a review
             <span aria-hidden="true">↗</span>
           </Link>
 
@@ -118,7 +118,7 @@ export default function SiteHeader() {
           </Link>
 
           <Link href="/audit" onClick={closeMenu}>
-            Free website review ↗
+            Request a review ↗
           </Link>
 
           <a

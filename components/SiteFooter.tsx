@@ -32,7 +32,7 @@ export default function SiteFooter() {
             About
           </Link>
           <Link href="/audit" className="footer-link">
-            Free review
+            Request a review
           </Link>
           {calUrl && (
             <a

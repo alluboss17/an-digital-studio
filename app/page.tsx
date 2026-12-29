@@ -87,7 +87,7 @@ export default function HomePage() {
 
       <SiteHeader />
 
-      <section className="container-shell relative z-10 grid gap-12 pb-16 pt-14 sm:pb-20 sm:pt-20 lg:grid-cols-[1.03fr_.97fr] lg:items-center lg:gap-14 lg:pb-24 lg:pt-24">
+      <section className="container-shell relative z-10 grid grid-cols-1 gap-12 pb-16 pt-14 sm:pb-20 sm:pt-20 lg:grid-cols-[1.03fr_.97fr] lg:items-center lg:gap-14 lg:pb-24 lg:pt-24">
         <Reveal variant="left">
           <div className="eyebrow-pill">
             <span className="eyebrow-dot" />
@@ -109,7 +109,7 @@ export default function HomePage() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link href="/audit" className="button-primary button-large">
-              Get a free website review
+              Request a review
               <span aria-hidden="true">↗</span>
             </Link>
 
@@ -470,7 +470,7 @@ export default function HomePage() {
                   href="/audit"
                   className="button-primary button-large w-full sm:w-fit"
                 >
-                  Get a free website review
+                  Request a review
                   <span aria-hidden="true">↗</span>
                 </Link>
 
