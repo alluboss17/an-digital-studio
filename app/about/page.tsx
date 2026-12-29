@@ -72,7 +72,7 @@ export default function AboutPage() {
           <div className="soft-panel mt-16 rounded-2xl p-6 sm:p-8">
             <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Start with an honest review.</h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">You do not need to know the technical answer before contacting us. Tell us what your business does and what you want the website to help with; we can start by identifying practical priorities.</p>
-            <Link href="/audit" className="button-primary button-large mt-6">Request a free website review <span aria-hidden="true">↗</span></Link>
+            <Link href="/audit" className="button-primary button-large mt-6">Request a review <span aria-hidden="true">↗</span></Link>
           </div>
         </Reveal>
       </section>

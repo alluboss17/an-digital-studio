@@ -9,7 +9,7 @@ type Props = {
 type FormState = "idle" | "submitting" | "success" | "error";
 
 const inputClass =
-  "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100";
+  "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100";
 
 export default function WebsiteReviewForm({ calUrl }: Props) {
   const [state, setState] = useState<FormState>("idle");
@@ -266,7 +266,7 @@ export default function WebsiteReviewForm({ calUrl }: Props) {
         >
           {state === "submitting"
             ? "Sending request..."
-            : "Request my free website review"}
+            : "Request a review"}
           <span aria-hidden="true">↗</span>
         </button>
 

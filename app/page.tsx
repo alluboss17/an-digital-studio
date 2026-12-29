@@ -109,7 +109,7 @@ export default function HomePage() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link href="/audit" className="button-primary button-large">
-              Get a free website review
+              Request a review
               <span aria-hidden="true">↗</span>
             </Link>
 
@@ -470,7 +470,7 @@ export default function HomePage() {
                   href="/audit"
                   className="button-primary button-large w-full sm:w-fit"
                 >
-                  Get a free website review
+                  Request a review
                   <span aria-hidden="true">↗</span>
                 </Link>
 

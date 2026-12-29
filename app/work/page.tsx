@@ -38,6 +38,7 @@ const projects = [
     href: "https://www.3slanddevelopers.com/",
     cta: "Visit live website",
     primary: false,
+    caseStudy: "/work/3s-land-developers",
     note:
       "Real client project. We describe the work delivered without inventing conversion, ranking or revenue results that have not been measured.",
   },
@@ -143,6 +144,11 @@ export default function WorkPage() {
                   >
                     {project.cta} <span aria-hidden="true">↗</span>
                   </a>
+                  {project.caseStudy && (
+                    <Link href={project.caseStudy} className="mt-4 block text-sm font-bold text-blue-700 underline underline-offset-4">
+                      Read the case study
+                    </Link>
+                  )}
                   <p className="mt-3 text-xs leading-5 text-slate-500">{project.note}</p>
                 </div>
               </article>
@@ -171,7 +177,7 @@ export default function WorkPage() {
                 We will look at clarity, mobile usability, trust signals and the enquiry path before discussing any paid work.
               </p>
               <Link href="/audit" className="button-primary button-large mt-6 w-full sm:w-fit">
-                Request a free review <span aria-hidden="true">↗</span>
+                Request a review <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>
