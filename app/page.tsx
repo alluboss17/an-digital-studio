@@ -87,7 +87,7 @@ export default function HomePage() {
 
       <SiteHeader />
 
-      <section className="container-shell relative z-10 grid gap-12 pb-16 pt-14 sm:pb-20 sm:pt-20 lg:grid-cols-[1.03fr_.97fr] lg:items-center lg:gap-14 lg:pb-24 lg:pt-24">
+      <section className="container-shell relative z-10 grid grid-cols-1 gap-12 pb-16 pt-14 sm:pb-20 sm:pt-20 lg:grid-cols-[1.03fr_.97fr] lg:items-center lg:gap-14 lg:pb-24 lg:pt-24">
         <Reveal variant="left">
           <div className="eyebrow-pill">
             <span className="eyebrow-dot" />
