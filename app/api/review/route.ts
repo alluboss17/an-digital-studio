@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
 export const runtime = "nodejs";
@@ -14,6 +15,76 @@ type ReviewPayload = {
   consent?: unknown;
   companyFax?: unknown;
 };
+
+// Best-effort limits. Each server instance keeps its own counts, so pair this
+// with a Vercel Firewall rate-limit rule for a hard cap.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_IP = 5;
+const MAX_CONFIRMATIONS_PER_EMAIL = 1;
+const recentHits = new Map<string, number[]>();
+
+function overLimit(key: string, max: number) {
+  const now = Date.now();
+
+  if (recentHits.size > 1000) {
+    for (const [storedKey, times] of recentHits) {
+      if (times.every((time) => now - time >= WINDOW_MS)) {
+        recentHits.delete(storedKey);
+      }
+    }
+  }
+
+  const recent = (recentHits.get(key) ?? []).filter(
+    (time) => now - time < WINDOW_MS
+  );
+  if (recent.length >= max) return true;
+
+  recentHits.set(key, [...recent, now]);
+  return false;
+}
+
+// The confirmation goes to an unverified address, so never echo a link or a
+// long message back through the name field.
+function greetingName(fullName: string) {
+  const first = fullName.split(/\s+/)[0];
+  return /^[\p{L}\p{M}'’-]{1,30}$/u.test(first) ? first : "";
+}
+
+type Mail = {
+  to: string;
+  replyTo: string;
+  subject: string;
+  text: string;
+  html: string;
+};
+
+async function sendFromMailbox(mail: Mail) {
+  const user = process.env.GMAIL_USER || "hello@andigitalstudio.com";
+  // Google shows app passwords in groups of four, so drop any pasted spaces.
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+  if (!pass) return false;
+
+  try {
+    await nodemailer
+      .createTransport({
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
+        auth: { user, pass },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
+      })
+      .sendMail({ ...mail, from: { name: "Nasif Ali", address: user } });
+    return true;
+  } catch (error) {
+    console.warn(
+      "Gmail confirmation email error:",
+      error instanceof Error ? error.message : "unknown"
+    );
+    return false;
+  }
+}
 
 function text(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -65,14 +136,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    
+    // Optional: some trades businesses do not have a website yet.
+    const website = websiteInput ? normaliseWebsite(websiteInput) : "";
 
-    const website = normaliseWebsite(websiteInput);
+    if (website === null) {
+      return NextResponse.json(
+        {
+          error:
+            "Please check the website address, or leave it blank if you don't have one.",
+        },
+        { status: 400 }
+      );
+    }
 
     if (
       !fullName ||
       !businessName ||
-      !website ||
       !validEmail(email) ||
       !trade ||
       !goal ||
@@ -84,6 +163,19 @@ export async function POST(request: Request) {
             "Please complete the required fields and check the confirmation box.",
         },
         { status: 400 }
+      );
+    }
+
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+
+    if (overLimit(`ip:${ip}`, MAX_PER_IP)) {
+      return NextResponse.json(
+        {
+          error:
+            "You've sent a few requests already. Please wait ten minutes, or email hello@andigitalstudio.com.",
+        },
+        { status: 429 }
       );
     }
 
@@ -110,7 +202,7 @@ export async function POST(request: Request) {
     const safe = {
       fullName: escapeHtml(fullName),
       businessName: escapeHtml(businessName),
-      website: escapeHtml(website),
+      website: escapeHtml(website || "No website yet"),
       email: escapeHtml(email),
       phone: escapeHtml(phone || "Not supplied"),
       trade: escapeHtml(trade),
@@ -154,23 +246,50 @@ export async function POST(request: Request) {
       );
     }
 
-    // Acknowledgement email. Its failure should not lose the main enquiry.
-    const confirmation = await resend.emails.send({
-      from: fromEmail,
-      to: [email],
-      subject: "We received your website review request",
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#101b32;line-height:1.65">
-          <h1 style="font-size:24px;margin:0 0 16px">Thanks, ${safe.fullName}.</h1>
-          <p>We received your website review request for <strong>${safe.businessName}</strong>.</p>
-          <p>We will review the information you supplied and reply by email. This request is for a free website review only; no website build or paid work starts from this submission.</p>
-          <p style="margin-top:28px">AN Digital Studio<br /><a href="mailto:hello@andigitalstudio.com">hello@andigitalstudio.com</a></p>
-        </div>
-      `,
-    });
+    // The enquiry is already delivered, so a repeat only skips the confirmation.
+    if (overLimit(`email:${email}`, MAX_CONFIRMATIONS_PER_EMAIL)) {
+      return NextResponse.json({ ok: true });
+    }
 
-    if (confirmation.error) {
-      console.warn("Resend confirmation email error:", confirmation.error);
+    const firstName = greetingName(fullName);
+
+    // Acknowledgement email. Its failure should not lose the main enquiry.
+    // Plain and personal, like a normal one-to-one email: simple layouts with no
+    // sales wording are less likely to be filtered as spam.
+    const fromAddress = fromEmail.match(/<([^>]+)>/)?.[1] ?? fromEmail;
+    const greeting = firstName ? `Hi ${firstName},` : "Hi,";
+    const nextStep = website
+      ? "I'll look through your website and email you the first things I'd improve within two working days."
+      : "You don't have a website yet, so I'll email you what I'd put on your first one within two working days.";
+    const lines = [
+      greeting,
+      `Thanks, I've got your request. ${nextStep}`,
+      "If you'd like to add anything, just reply to this email.",
+    ];
+
+    const confirmation = {
+      to: email,
+      replyTo: toEmail,
+      subject: "I've got your website review request",
+      text: `${lines.join("\n\n")}\n\nNasif Ali\nAN Digital Studio\nandigitalstudio.com`,
+      html: `${lines
+        .map((line) => `<p>${line}</p>`)
+        .join("")}<p>Nasif Ali<br />AN Digital Studio<br />andigitalstudio.com</p>`,
+    };
+
+    // Sent from the real hello@ mailbox, because Gmail filtered the Resend one
+    // as spam. Resend stays as the backup if Google is unavailable.
+    const sentFromMailbox = await sendFromMailbox(confirmation);
+
+    if (!sentFromMailbox) {
+      const backup = await resend.emails.send({
+        ...confirmation,
+        from: `Nasif Ali <${fromAddress}>`,
+      });
+
+      if (backup.error) {
+        console.warn("Resend confirmation email error:", backup.error);
+      }
     }
 
     return NextResponse.json({ ok: true });

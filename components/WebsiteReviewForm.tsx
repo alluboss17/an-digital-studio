@@ -79,8 +79,9 @@ export default function WebsiteReviewForm({ calUrl }: Props) {
         </h2>
 
         <p className="mt-3 text-sm leading-6 text-slate-600">
-          {message} We will review the information you supplied and reply by
-          email. Any paid work would be discussed separately.
+          {message} You&apos;ll hear back by email within two working days.
+          Can&apos;t see our confirmation email? Check your spam folder. Any
+          paid work would be discussed separately.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -156,6 +157,9 @@ export default function WebsiteReviewForm({ calUrl }: Props) {
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <label className="text-xs font-bold text-slate-700">
             Website
+            <span className="ml-1 font-medium text-slate-500">
+              (leave blank if you don&apos;t have one)
+            </span>
             <input
               className={inputClass}
               name="website"
@@ -163,7 +167,6 @@ export default function WebsiteReviewForm({ calUrl }: Props) {
               inputMode="url"
               placeholder="https://example.co.uk"
               maxLength={240}
-              required
             />
           </label>
 
