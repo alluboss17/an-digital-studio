@@ -267,23 +267,28 @@ export async function POST(request: Request) {
       "If you'd like to add anything, just reply to this email.",
     ];
 
-    const confirmation = {
+    const confirmation = (signOff: string[]) => ({
       to: email,
       replyTo: toEmail,
       subject: "We've got your website review request",
-      text: `${lines.join("\n\n")}\n\nNasif Ali\nAN Digital Studio\nandigitalstudio.com`,
-      html: `${lines
-        .map((line) => `<p>${line}</p>`)
-        .join("")}<p>Nasif Ali<br />AN Digital Studio<br />andigitalstudio.com</p>`,
-    };
+      text: [...lines, signOff.join("\n")].join("\n\n"),
+      html: [...lines, signOff.join("<br />")]
+        .map((block) => `<p>${block}</p>`)
+        .join(""),
+    });
 
     // Sent from the real hello@ mailbox, because Gmail filtered the Resend one
-    // as spam. Resend stays as the backup if Google is unavailable.
-    const sentFromMailbox = await sendFromMailbox(confirmation);
+    // as spam. Google Workspace adds the studio name and link under every email
+    // from that mailbox, so only the backup through Resend spells them out.
+    const sentFromMailbox = await sendFromMailbox(confirmation(["Nasif Ali"]));
 
     if (!sentFromMailbox) {
       const backup = await resend.emails.send({
-        ...confirmation,
+        ...confirmation([
+          "Nasif Ali",
+          "AN Digital Studio",
+          "andigitalstudio.com",
+        ]),
         from: `Nasif Ali <${fromAddress}>`,
       });
 
