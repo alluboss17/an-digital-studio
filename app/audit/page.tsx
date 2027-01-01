@@ -56,7 +56,7 @@ export default function AuditPage() {
     <main className="flex min-h-screen flex-col bg-[#f5f7fc]">
       <SiteHeader />
 
-      <section className="container-shell grid gap-10 py-14 sm:py-20 lg:grid-cols-[.78fr_1.22fr] lg:gap-14">
+      <section className="container-shell grid gap-10 py-14 sm:py-20 lg:grid-cols-[.78fr_1.22fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-8">
         <Reveal variant="left">
           <div>
             <p className="section-kicker">Free website review</p>
@@ -66,12 +66,25 @@ export default function AuditPage() {
             </h1>
 
             <p className="mt-6 text-base leading-7 text-slate-600">
-              Share your current website and a little context about the
-              business. We will review the points most likely to affect
+              Tell us a little about the business, and share your website if
+              you have one. We will review the points most likely to affect
               clarity, trust and how easily a suitable customer can enquire.
             </p>
+          </div>
+        </Reveal>
 
-            <div className="mt-8 space-y-5">
+        {/* Directly after the intro, so phone visitors reach the form first. */}
+        <Reveal
+          variant="scale"
+          delay={100}
+          className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
+          <WebsiteReviewForm calUrl={calUrl} />
+        </Reveal>
+
+        <Reveal variant="left">
+          <div>
+            <div className="space-y-5">
               {reviewPoints.map(([number, title, detail]) => (
                 <div key={number} className="flex gap-4">
                   <span className="mt-0.5 font-mono text-xs font-bold text-blue-700">
@@ -132,10 +145,6 @@ export default function AuditPage() {
               </div>
             )}
           </div>
-        </Reveal>
-
-        <Reveal variant="scale" delay={100}>
-          <WebsiteReviewForm calUrl={calUrl} />
         </Reveal>
       </section>
 
