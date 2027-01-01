@@ -125,8 +125,9 @@ export default function HomePage() {
           </div>
 
           <p className="mt-4 max-w-xl text-xs leading-5 text-slate-500">
-            The free review covers your current website only. Any design,
-            development or ongoing work is scoped and priced separately.
+            The review is free, and you can ask for one even if you don&apos;t
+            have a website yet. Any design, development or ongoing work is scoped
+            and priced separately.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-xs font-medium text-slate-600 sm:text-sm">
