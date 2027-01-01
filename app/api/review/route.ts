@@ -214,27 +214,31 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    const firstName = escapeHtml(greetingName(fullName));
+    const firstName = greetingName(fullName);
 
     // Acknowledgement email. Its failure should not lose the main enquiry.
+    // Plain and personal, like a normal one-to-one email: simple layouts with no
+    // sales wording are less likely to be filtered as spam.
+    const fromAddress = fromEmail.match(/<([^>]+)>/)?.[1] ?? fromEmail;
+    const greeting = firstName ? `Hi ${firstName},` : "Hi,";
+    const nextStep = website
+      ? "I'll look through your website and email you the first things I'd improve within two working days."
+      : "You don't have a website yet, so I'll email you what I'd put on your first one within two working days.";
+    const lines = [
+      greeting,
+      `Thanks, I've got your request. ${nextStep}`,
+      "If you'd like to add anything, just reply to this email.",
+    ];
+
     const confirmation = await resend.emails.send({
-      from: fromEmail,
+      from: `Nasif Ali <${fromAddress}>`,
       to: [email],
       replyTo: toEmail,
-      subject: "We received your website review request",
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#101b32;line-height:1.65">
-          <h1 style="font-size:24px;margin:0 0 16px">Thanks${firstName ? `, ${firstName}` : ""}.</h1>
-          <p>Your request has reached me. ${
-            website
-              ? "I'll look through your website and email you the first things I'd improve within two working days."
-              : "You don't have a website yet, so I'll email you what I'd put on your first one within two working days."
-          }</p>
-          <p>It's free, and there's no obligation to buy anything.</p>
-          <p>If you'd like to add something, just reply to this email.</p>
-          <p style="margin-top:28px">Nasif Ali<br />AN Digital Studio<br /><a href="mailto:hello@andigitalstudio.com">hello@andigitalstudio.com</a></p>
-        </div>
-      `,
+      subject: "I've got your website review request",
+      text: `${lines.join("\n\n")}\n\nNasif Ali\nAN Digital Studio\nandigitalstudio.com`,
+      html: `${lines
+        .map((line) => `<p>${line}</p>`)
+        .join("")}<p>Nasif Ali<br />AN Digital Studio<br />andigitalstudio.com</p>`,
     });
 
     if (confirmation.error) {

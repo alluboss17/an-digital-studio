@@ -79,7 +79,8 @@ export default function WebsiteReviewForm({ calUrl }: Props) {
         </h2>
 
         <p className="mt-3 text-sm leading-6 text-slate-600">
-          {message} You&apos;ll hear back by email within two working days. Any
+          {message} You&apos;ll hear back by email within two working days.
+          Can&apos;t see our confirmation email? Check your spam folder. Any
           paid work would be discussed separately.
         </p>
 
