@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
 export const runtime = "nodejs";
@@ -47,6 +48,42 @@ function overLimit(key: string, max: number) {
 function greetingName(fullName: string) {
   const first = fullName.split(/\s+/)[0];
   return /^[\p{L}\p{M}'’-]{1,30}$/u.test(first) ? first : "";
+}
+
+type Mail = {
+  to: string;
+  replyTo: string;
+  subject: string;
+  text: string;
+  html: string;
+};
+
+async function sendFromMailbox(mail: Mail) {
+  const user = process.env.GMAIL_USER || "hello@andigitalstudio.com";
+  // Google shows app passwords in groups of four, so drop any pasted spaces.
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+  if (!pass) return false;
+
+  try {
+    await nodemailer
+      .createTransport({
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
+        auth: { user, pass },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
+      })
+      .sendMail({ ...mail, from: { name: "Nasif Ali", address: user } });
+    return true;
+  } catch (error) {
+    console.warn(
+      "Gmail confirmation email error:",
+      error instanceof Error ? error.message : "unknown"
+    );
+    return false;
+  }
 }
 
 function text(value: unknown, max: number) {
@@ -230,19 +267,29 @@ export async function POST(request: Request) {
       "If you'd like to add anything, just reply to this email.",
     ];
 
-    const confirmation = await resend.emails.send({
-      from: `Nasif Ali <${fromAddress}>`,
-      to: [email],
+    const confirmation = {
+      to: email,
       replyTo: toEmail,
       subject: "I've got your website review request",
       text: `${lines.join("\n\n")}\n\nNasif Ali\nAN Digital Studio\nandigitalstudio.com`,
       html: `${lines
         .map((line) => `<p>${line}</p>`)
         .join("")}<p>Nasif Ali<br />AN Digital Studio<br />andigitalstudio.com</p>`,
-    });
+    };
 
-    if (confirmation.error) {
-      console.warn("Resend confirmation email error:", confirmation.error);
+    // Sent from the real hello@ mailbox, because Gmail filtered the Resend one
+    // as spam. Resend stays as the backup if Google is unavailable.
+    const sentFromMailbox = await sendFromMailbox(confirmation);
+
+    if (!sentFromMailbox) {
+      const backup = await resend.emails.send({
+        ...confirmation,
+        from: `Nasif Ali <${fromAddress}>`,
+      });
+
+      if (backup.error) {
+        console.warn("Resend confirmation email error:", backup.error);
+      }
     }
 
     return NextResponse.json({ ok: true });
