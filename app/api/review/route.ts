@@ -259,18 +259,18 @@ export async function POST(request: Request) {
     const fromAddress = fromEmail.match(/<([^>]+)>/)?.[1] ?? fromEmail;
     const greeting = firstName ? `Hi ${firstName},` : "Hi,";
     const nextStep = website
-      ? "I'll look through your website and email you the first things I'd improve within two working days."
-      : "You don't have a website yet, so I'll email you what I'd put on your first one within two working days.";
+      ? "We'll look through your website and email you the first things we'd improve within two working days."
+      : "You don't have a website yet, so we'll email you what we'd put on your first one within two working days.";
     const lines = [
       greeting,
-      `Thanks, I've got your request. ${nextStep}`,
+      `Thanks, we've got your request. ${nextStep}`,
       "If you'd like to add anything, just reply to this email.",
     ];
 
     const confirmation = {
       to: email,
       replyTo: toEmail,
-      subject: "I've got your website review request",
+      subject: "We've got your website review request",
       text: `${lines.join("\n\n")}\n\nNasif Ali\nAN Digital Studio\nandigitalstudio.com`,
       html: `${lines
         .map((line) => `<p>${line}</p>`)
